@@ -35,7 +35,7 @@ cargo build --release --manifest-path src/ui/Cargo.toml
 uv run setup.py
 
 # 开发运行
-cargo run --release --bin omnivoice
+cargo run --release --manifest-path src/ui/Cargo.toml --bin omnivoice
 ```
 
 根目录 `setup.py` 把可执行文件、`icons/<App>.icns`、`Info.plist`、`LICENSE` 与
