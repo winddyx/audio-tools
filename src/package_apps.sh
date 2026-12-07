@@ -15,6 +15,10 @@ TARGET="${CARGO_TARGET_DIR:-$UI/target}"
 ICON="$UI/icons/icon.icns"
 VERSION="0.3.0"
 
+# 不把本机用户名和仓库绝对路径写进构建产物，提交前先做路径重映射。
+REMAP="--remap-path-prefix=$ROOT=/build/audio-tools --remap-path-prefix=$HOME=/build"
+export RUSTFLAGS="${RUSTFLAGS:-} $REMAP"
+
 cargo build --release --manifest-path "$UI/Cargo.toml" --target-dir "$TARGET"
 
 make_app() {
