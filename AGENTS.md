@@ -9,7 +9,7 @@ llama.cpp（`llama-completion`）负责 Hy-MT2 粤语翻译。Python 只做编�
 - Python >=3.10，仅 uv 管理（`uv sync` / `uv run`，禁 pip/venv/poetry）
 - 唯一 Python 入口：`src/backend.py`（stdin 一行 JSON，stdout NDJSON，任务结束退出）
 - 四个应用：`OmniVoice.app` / `Qwen3TTS.app` / `IndexTTS2.5.app` / `HyMT.app`，
-  构建产物在 `apps/` 并随仓库提交（arm64），Rust 源在 `src/ui/`
+  由根目录 `setup.py` 构建到 `apps/`（gitignore），Rust 源在 `src/ui/`
 - 已移除：`web.py`、`vc.py`、SRT 字幕、Gradio、FireRedTTS-3、CosyVoice-3、
   MOSS、Fish Audio、AuK、Qwen3-ASR
 - 仓库是个人 fork，push 走 `origin main`；绝不向上游（audio.cpp 等）提交 PR/issue
@@ -19,7 +19,7 @@ llama.cpp（`llama-completion`）负责 Hy-MT2 粤语翻译。Python 只做编�
 
 ```bash
 uv sync                                      # 安装 Python 依赖
-src/package_apps.sh                          # 构建四个 .app 到 apps/
+uv run setup.py                              # 配置环境并构建四个 .app 到 apps/
 cargo build --release --manifest-path src/ui/Cargo.toml
 cargo run --release --manifest-path src/ui/Cargo.toml --bin omnivoice
 .venv/bin/python -m compileall -q src        # 语法检查
@@ -41,10 +41,13 @@ printf '%s\n' '{"protocol":1,"op":"transcribe","params":{
 - `src/backend.py` — 唯一后端入口。`--app <id>` / `AUDIOTOOLS_APP` 选择应用；
   在导入核心模块前，把界面推理参数写成环境变量。支持 `transcribe` / `clone` /
   `translate` 三种 op。stdout 只写协议，日志由 `_NdjsonHandler` 转成 log 事件。
+- `setup.py` — 根目录构建入口。检查/同步 uv 环境，调用 cargo 构建 release
+  二进制，写入 `Info.plist`、应用图标与许可证，生成 `apps/<App>.app` 并 ad-hoc
+  签名。`apps/` 不纳入 git。
 - `src/ui/` — Rust CPUI 工程。`lib.rs` 暴露 `run(AppKind)`，四个 `bin/*.rs`
   各对应一个 `.app`；`app.rs` 是全部界面（扁平布局、无 Tab、底部固定展开配置，
   启动时按内容高度自动调整窗口）；`config.rs` 读取 `config/apps/*.json`；
-  `backend.rs` 管理 worker 进程组与事件。
+  `backend.rs` 管理 worker 进程组与事件。`icons/<App>.icns` 是各应用图标。
 - `src/config.py` — 从 `config/apps/<id>.json` 与 `config/engine.json` 读取设置，
   同名环境变量覆盖。不要在其他文件散落默认值。
 - `src/audiocpp.py` — 引擎定位/按需构建（custom 模型集仅
@@ -89,5 +92,5 @@ printf '%s\n' '{"protocol":1,"op":"transcribe","params":{
   `assets/framework/models/silero_vad/silero_vad_16k.safetensors`。
 - macOS 全新机器构建 audio.cpp 需要 brew libomp；`src/audiocpp.py` 已注入
   include/flag，勿回退。
-- `.app` 通过可执行文件相对位置与运行时探测定位本机仓库，不嵌入编译期绝对路径；
-  尚未模式 B（自包含 Python/权重）分发。
+- `.app` 由 `uv run setup.py` 生成，不提交；通过可执行文件相对位置与运行时探测
+  定位本机仓库，不嵌入编译期绝对路径；尚未模式 B（自包含 Python/权重）分发。

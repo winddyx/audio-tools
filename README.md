@@ -11,18 +11,19 @@
 | `IndexTTS2.5.app` | 中文/英文零样本语音克隆 | IndexTTS-2.5 |
 | `HyMT.app` | 普通话到粤语文案翻译 | Hy-MT2-1.8B |
 
-四个应用的 `.app` 生成在 `apps/` 下，并随仓库提交，Apple Silicon Mac 可以直接
-打开。界面没有 Tab，推理配置固定在窗口底部并始终展开；每个应用只加载自己的
-模型与配置，启动时按内容高度自动调整窗口。
+四个应用的 `.app` 由根目录 `setup.py` 生成到 `apps/` 下，不纳入 git。界面没有
+Tab，推理配置固定在窗口底部并始终展开；每个应用只加载自己的模型与配置，启动
+时按内容高度自动调整窗口。
 
 ## 目录
 
 ```
-├── apps/                     # 构建产物（随仓库提交）
+├── apps/                     # 构建产物（gitignore）
 │   ├── OmniVoice.app
 │   ├── Qwen3TTS.app
 │   ├── IndexTTS2.5.app
 │   └── HyMT.app
+├── setup.py                  # 配置环境并构建 apps/
 ├── config/
 │   ├── engine.json           # 引擎、ASR、翻译引擎、长文本分块
 │   ├── hymt2_prompt.txt      # 粤语翻译默认提示词
@@ -43,7 +44,6 @@
 │   ├── llamarun.py           # llama.cpp 单次补全
 │   ├── pipeline.py           # ASR → TTS → 写 WAV 编排
 │   ├── hf.py                 # HuggingFace 下载与 .gguf 别名
-│   ├── package_apps.sh       # 构建四个 .app 的脚本
 │   ├── ui/                   # Rust CPUI 前端（Cargo 工程）
 │   └── docs/                 # 引擎说明
 ├── vendor/                   # audio.cpp / llama.cpp 源码与构建产物（gitignore）
@@ -86,13 +86,13 @@
 ## 构建与运行
 
 ```bash
-uv sync                      # 安装 Python 依赖
-src/package_apps.sh          # 重建四个 .app 到 apps/
+uv run setup.py              # 检查/同步环境，构建四个 .app 到 apps/
 open apps/OmniVoice.app      # 或 apps/Qwen3TTS.app / apps/IndexTTS2.5.app / apps/HyMT.app
 ```
 
-`apps/` 中提交的是 arm64、ad-hoc 签名的构建产物，Intel Mac 需要重新构建。`.app`
-仍按本机仓库模式运行，需要仓库内的 `.venv`、`vendor/` 与模型缓存。
+`setup.py` 会检查 `.venv` 与 `uv.lock`，必要时执行 `uv sync --locked`，然后构建
+Rust release 二进制并做 ad-hoc 签名。`apps/` 不纳入 git。四个应用分别使用
+`src/ui/icons/<App>.icns`，图标为项目原创的模型配色标识，不使用模型官方 logo。
 
 开发时也可以直接运行：
 

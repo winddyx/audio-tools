@@ -9,6 +9,9 @@
 | `indextts2` | apps/IndexTTS2.5.app | 语音克隆 |
 | `hymt` | apps/HyMT.app | 粤语翻译 |
 
+每个应用使用 `icons/<App>.icns`：OmniVoice 青色、Qwen3TTS 紫色、IndexTTS2.5
+橙色、HyMT 蓝色；图标为项目原创，不使用模型官方 logo。
+
 界面是 CPUI 即时模式：每个应用一个窗口，没有 Tab，配置区固定在窗口底部并始终
 展开。左侧输入、右侧结果与运行日志；翻译应用的提示词也放在左侧。首次布局完成
 后按内容高度自动放大窗口，避免正文被底部配置区截断。
@@ -29,15 +32,15 @@
 cargo build --release --manifest-path src/ui/Cargo.toml
 
 # 生成四个 apps/ 下的 .app
-src/package_apps.sh
+uv run setup.py
 
 # 开发运行
 cargo run --release --bin omnivoice
 ```
 
-打包脚本把可执行文件、`icons/icon.icns` 与 `Info.plist` 放进
-`apps/<App>.app/Contents/`，然后做 ad-hoc 签名。`.app` 是构建产物，随仓库提交；
-重新构建后应一并提交。
+根目录 `setup.py` 把可执行文件、`icons/<App>.icns`、`Info.plist`、`LICENSE` 与
+`NOTICE` 放进 `apps/<App>.app/Contents/`，然后做 ad-hoc 签名。`apps/` 是构建
+产物，已被 gitignore。
 
 ## 前后端协议
 

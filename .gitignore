@@ -36,5 +36,5 @@ for test/
 # Rust 前端构建产物
 src/ui/target/
 
-# 应用打包的压缩副本（.app 本身纳入 git）
-/apps/*.app.zip
+# 构建产物（uv run setup.py 生成）
+/apps/
