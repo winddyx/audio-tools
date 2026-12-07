@@ -36,6 +36,6 @@ for test/
 # Rust 前端构建产物
 src/ui/target/
 
-# 四个业务 .app（src/package_apps.sh 生成在工程根目录）
-/*.app/
-/*.app.zip
+# 四个业务 .app（src/package_apps.sh 生成在 apps/ 下）
+/apps/*.app/
+/apps/*.app.zip

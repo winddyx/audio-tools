@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 构建四个独立 .app，产物直接放在工程根目录。
+# 构建四个独立 .app，产物放在工程根目录的 apps/ 下。
 #
 #   src/package_apps.sh            # 构建并打包
 #   CARGO_TARGET_DIR=... ./...     # 自定义 Rust 构建目录
@@ -9,6 +9,8 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 UI="$ROOT/src/ui"
+APPS="$ROOT/apps"
+mkdir -p "$APPS"
 TARGET="${CARGO_TARGET_DIR:-$UI/target}"
 ICON="$UI/icons/icon.icns"
 VERSION="0.3.0"
@@ -17,7 +19,7 @@ cargo build --release --manifest-path "$UI/Cargo.toml" --target-dir "$TARGET"
 
 make_app() {
     local app="$1" bin="$2" bundle_id="$3"
-    local dir="$ROOT/$app.app"
+    local dir="$APPS/$app.app"
     local exe_dir="$dir/Contents/MacOS"
     local res_dir="$dir/Contents/Resources"
 
@@ -67,7 +69,7 @@ PLIST
 
     plutil -lint "$dir/Contents/Info.plist" >/dev/null
     codesign --force --sign - --timestamp=none "$dir" >/dev/null
-    echo "已生成 $app.app"
+    echo "已生成 apps/$app.app"
 }
 
 make_app "OmniVoice" "omnivoice" "com.audiotools.omnivoice"

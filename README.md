@@ -11,16 +11,17 @@
 | `IndexTTS2.5.app` | 中文/英文零样本语音克隆 | IndexTTS-2.5 |
 | `HyMT.app` | 普通话到粤语文案翻译 | Hy-MT2-1.8B |
 
-四个应用的 `.app` 直接生成在工程根目录。界面没有 Tab，推理配置固定在窗口
-底部并始终展开；每个应用只加载自己的模型与配置。
+四个应用的 `.app` 生成在 `apps/` 下。界面没有 Tab，推理配置固定在窗口底部并
+始终展开；每个应用只加载自己的模型与配置，启动时按内容高度自动调整窗口。
 
 ## 目录
 
 ```
-├── OmniVoice.app             # 构建产物（gitignore）
-├── Qwen3TTS.app
-├── IndexTTS2.5.app
-├── HyMT.app
+├── apps/                     # 构建产物（gitignore）
+│   ├── OmniVoice.app
+│   ├── Qwen3TTS.app
+│   ├── IndexTTS2.5.app
+│   └── HyMT.app
 ├── config/
 │   ├── engine.json           # 引擎、ASR、翻译引擎、长文本分块
 │   ├── hymt2_prompt.txt      # 粤语翻译默认提示词
@@ -46,7 +47,9 @@
 │   └── docs/                 # 引擎说明
 ├── vendor/                   # audio.cpp / llama.cpp 源码与构建产物（gitignore）
 ├── models/                   # 手工放置的权重（gitignore）
-└── .venv/                    # uv 环境
+├── .venv/                    # uv 环境
+├── LICENSE                   # Apache License 2.0
+└── NOTICE                    # 第三方组件与模型许可说明
 ```
 
 ## 运行逻辑
@@ -83,8 +86,8 @@
 
 ```bash
 uv sync                      # 安装 Python 依赖
-src/package_apps.sh          # 构建四个 .app 到工程根目录
-open OmniVoice.app           # 或 Qwen3TTS.app / IndexTTS2.5.app / HyMT.app
+src/package_apps.sh          # 构建四个 .app 到 apps/
+open apps/OmniVoice.app      # 或 apps/Qwen3TTS.app / apps/IndexTTS2.5.app / apps/HyMT.app
 ```
 
 开发时也可以直接运行：
@@ -113,6 +116,11 @@ GGUF 权重，耗时较长。`vendor/` 与 `models/` 已在 gitignore 中。
 - `.app` 通过编译期仓库路径和运行时探测（`AUDIOTOOLS_ROOT`、上次选择、当前
   目录、`~/workspace/audio-tools`）定位工程；当前只支持本机仓库模式，尚未内置
   自包含的 Python 运行时。
+
+## 开源协议
+
+本项目以 [Apache License 2.0](LICENSE) 发布，第三方组件与模型许可见
+[NOTICE](NOTICE)。
 
 ## 排查
 

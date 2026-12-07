@@ -9,7 +9,7 @@ llama.cpp（`llama-completion`）负责 Hy-MT2 粤语翻译。Python 只做编�
 - Python >=3.10，仅 uv 管理（`uv sync` / `uv run`，禁 pip/venv/poetry）
 - 唯一 Python 入口：`src/backend.py`（stdin 一行 JSON，stdout NDJSON，任务结束退出）
 - 四个应用：`OmniVoice.app` / `Qwen3TTS.app` / `IndexTTS2.5.app` / `HyMT.app`，
-  构建产物在工程根目录，Rust 源在 `src/ui/`
+  构建产物在 `apps/`，Rust 源在 `src/ui/`
 - 已移除：`web.py`、`vc.py`、SRT 字幕、Gradio、FireRedTTS-3、CosyVoice-3、
   MOSS、Fish Audio、AuK、Qwen3-ASR
 - 仓库是个人 fork，push 走 `origin main`；绝不向上游（audio.cpp 等）提交 PR/issue
@@ -19,7 +19,7 @@ llama.cpp（`llama-completion`）负责 Hy-MT2 粤语翻译。Python 只做编�
 
 ```bash
 uv sync                                      # 安装 Python 依赖
-src/package_apps.sh                          # 构建四个 .app 到工程根目录
+src/package_apps.sh                          # 构建四个 .app 到 apps/
 cargo build --release --manifest-path src/ui/Cargo.toml
 cargo run --release --manifest-path src/ui/Cargo.toml --bin omnivoice
 .venv/bin/python -m compileall -q src        # 语法检查
@@ -42,8 +42,9 @@ printf '%s\n' '{"protocol":1,"op":"transcribe","params":{
   在导入核心模块前，把界面推理参数写成环境变量。支持 `transcribe` / `clone` /
   `translate` 三种 op。stdout 只写协议，日志由 `_NdjsonHandler` 转成 log 事件。
 - `src/ui/` — Rust CPUI 工程。`lib.rs` 暴露 `run(AppKind)`，四个 `bin/*.rs`
-  各对应一个 `.app`；`app.rs` 是全部界面（扁平布局、无 Tab、底部固定展开配置）；
-  `config.rs` 读取 `config/apps/*.json`；`backend.rs` 管理 worker 进程组与事件。
+  各对应一个 `.app`；`app.rs` 是全部界面（扁平布局、无 Tab、底部固定展开配置，
+  启动时按内容高度自动调整窗口）；`config.rs` 读取 `config/apps/*.json`；
+  `backend.rs` 管理 worker 进程组与事件。
 - `src/config.py` — 从 `config/apps/<id>.json` 与 `config/engine.json` 读取设置，
   同名环境变量覆盖。不要在其他文件散落默认值。
 - `src/audiocpp.py` — 引擎定位/按需构建（custom 模型集仅
@@ -71,7 +72,8 @@ printf '%s\n' '{"protocol":1,"op":"transcribe","params":{
 - **进程生命周期**：每个任务一个 worker，结束即退出；取消必须杀进程组，连带
   `audiocpp_cli` / `llama-completion`。清理 `Application Support/AudioTools/<app>/jobs`。
 - **UI 规范**：CPUI 即时模式；扁平、无卡片嵌套、无折叠面板、无 Tab；配置区固定
-  在窗口底部并完整展开。文案简体中文，不用 emoji。
+  在窗口底部并完整展开，启动时按内容高度自动调整窗口以免正文被截断。文案简体
+  中文，不用 emoji。
 - **模型权重**：只在 HF 默认缓存或用户手工放置的 `models/`；不提交、不复制进仓库。
 - **输出命名**：`<out_dir>/<out_name>.<unix秒>.wav`，同秒冲突递增；唯一事实来源在
   `pipeline._unique_out_path`。
@@ -82,6 +84,7 @@ printf '%s\n' '{"protocol":1,"op":"transcribe","params":{
 
 ## Notes
 
+- 项目以 Apache-2.0 发布，许可证文本在 `LICENSE`，第三方组件说明在 `NOTICE`。
 - 本机 `vendor/audiocpp` 工作树可能缺少非 ASR 使用的 assets；ASR 至少需要
   `assets/framework/models/silero_vad/silero_vad_16k.safetensors`。
 - macOS 全新机器构建 audio.cpp 需要 brew libomp；`src/audiocpp.py` 已注入

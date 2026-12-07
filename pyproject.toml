@@ -2,6 +2,7 @@
 name = "audio-tools"
 version = "0.3.0"
 description = "AudioTools 桌面应用后端：四个 CPUI .app 共用的一次性 Python 推理服务"
+license = "Apache-2.0"
 requires-python = ">=3.10"
 dependencies = [
     "soundfile",

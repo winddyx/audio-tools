@@ -22,6 +22,9 @@ const DLG_SAVE: &str = "dlg_save";
 
 pub(crate) const MAX_LOGS: usize = 500;
 
+/// 自动适配内容高度时的窗口上限，超出的部分仍由滚动区承载。
+const MAX_AUTO_HEIGHT: f32 = 1200.0;
+
 pub struct CloneState {
     pub ref_audio: Option<PathBuf>,
     pub ref_text: String,
@@ -85,6 +88,7 @@ pub struct App {
     job_dirs: Vec<PathBuf>,
     player: Player,
     pending_save: Option<PendingSave>,
+    height_fitted: bool,
 }
 
 impl App {
@@ -110,6 +114,7 @@ impl App {
             job_dirs: Vec::new(),
             player: Player::default(),
             pending_save: None,
+            height_fitted: false,
         };
 
         app.push_log("INFO", format!("会话开始（{}）", now_hms()));
@@ -154,6 +159,7 @@ impl App {
                 );
                 self.config = Some(config);
                 self.config_error = None;
+                self.height_fitted = false;
             }
             Err(err) => {
                 self.config = None;
@@ -618,6 +624,9 @@ impl App {
 
     fn draw(&mut self, ui: &mut Ui<'_>) {
         let translate = self.is_translate();
+        let (window_width, window_height) = ui.window_size();
+        let mut content_height = 0.0;
+        let mut viewport_height = 0.0;
         ui.column().p(18).gap(12).fill().children(|ui| {
             self.draw_header(ui);
             if self.config.is_none() || self.python.is_none() {
@@ -625,18 +634,59 @@ impl App {
                 return;
             }
             self.draw_job_status(ui);
-            ui.scroll().fill().children(|ui| {
-                ui.column().pb(18).gap(18).children(|ui| {
-                    if translate {
-                        self.draw_translate(ui);
-                    } else {
-                        self.draw_clone(ui);
-                    }
+            let (_, viewport) = ui.column().fill().children_with_response(|ui| {
+                ui.scroll().fill().children(|ui| {
+                    let (_, content) =
+                        ui.column()
+                            .pb(18)
+                            .gap(18)
+                            .w_fill()
+                            .children_with_response(|ui| {
+                                if translate {
+                                    self.draw_translate(ui);
+                                } else {
+                                    self.draw_clone(ui);
+                                }
+                            });
+                    content_height = content.rect().h;
                 });
             });
+            viewport_height = viewport.rect().h;
             ui.separator();
             self.draw_config(ui);
         });
+        self.fit_height(
+            ui,
+            window_width,
+            window_height,
+            content_height,
+            viewport_height,
+        );
+    }
+
+    /// 首次布局完成后按内容高度放大窗口，避免启动时正文被底部配置区挤掉。
+    fn fit_height(
+        &mut self,
+        ui: &mut Ui<'_>,
+        window_width: f32,
+        window_height: f32,
+        content_height: f32,
+        viewport_height: f32,
+    ) {
+        if self.height_fitted || content_height <= 0.0 || viewport_height <= 0.0 {
+            return;
+        }
+        self.height_fitted = true;
+        let chrome = (window_height - viewport_height).max(0.0);
+        let required = (content_height + chrome).ceil();
+        if required <= window_height + 1.0 {
+            return;
+        }
+        let target = required.min(MAX_AUTO_HEIGHT);
+        if target > window_height + 1.0 {
+            ui.set_window_size(window_width, target);
+            ui.request_repaint();
+        }
     }
 
     fn draw_header(&mut self, ui: &mut Ui<'_>) {

@@ -1,0 +1,27 @@
+audio-tools
+Copyright 2026 example
+
+This product is licensed under the Apache License, Version 2.0.
+See the LICENSE file for the full license text.
+
+This product includes the following third-party software:
+
+CPUI
+Copyright 2026 Chenyme (https://github.com/chenyme) and DEEIX AI (https://deeix.com)
+Licensed under the Apache License, Version 2.0.
+The rendering layer (cpui-render) is derived from Winc
+(https://github.com/DEEIX-AI/Winc), Copyright 2026 Chenyme and DEEIX AI,
+licensed under the Apache License, Version 2.0.
+The CPUI license does not grant permission to use the CPUI name or logo.
+
+audio.cpp (https://github.com/0xShug0/audio.cpp)
+Copyright 2026 ShugoAI LLC
+Licensed under the Apache License, Version 2.0.
+
+llama.cpp (https://github.com/ggml-org/llama.cpp)
+Copyright 2023-2026 The ggml authors
+Licensed under the MIT License.
+
+Model weights are downloaded separately from their upstream repositories and
+are not distributed with this project. Their licenses are stated by the
+respective model publishers.
