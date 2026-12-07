@@ -84,3 +84,22 @@ Python 侧入口是仓库根目录的 `desktop_backend.py`。协议与参数映�
 - 播放使用 `afplay`，只能播放/停止，没有进度与波形。
 - AuK / AuK-Flash 与 CLI 一致，仅 NVIDIA CUDA 环境可用。
 - `.app` 未签名；外发需要 Developer ID 与公证。
+
+## 故障排查
+
+### ASR 报 `Silero VAD weights not found`
+
+说明 `vendor/audiocpp` 的工作树里 `assets/framework/models/silero_vad/` 不完整
+（该目录随引擎源码分发，但可能被清理脚本删掉）。恢复权重后重试即可，不需要
+重新构建引擎：
+
+```bash
+git -C vendor/audiocpp checkout -- \
+  assets/framework/models/silero_vad/silero_vad_16k.safetensors
+```
+
+验证：
+
+```bash
+.venv/bin/python vc.py --transcribe <参考音频.wav>
+```
