@@ -752,3 +752,38 @@ cpui::run(
 - 组件目录：https://cpui.io/components/
 - 本仓库现状：`web.py`、`src/pipeline.py`、`src/subtitle.py`、
   `src/config.py`、`AGENTS.md`
+
+## 13. 实现状态（2026-12-07，v2）
+
+已落地：
+
+- `desktop_backend.py`：一次性 worker，支持 `defaults / transcribe / clone /
+  translate / srt`，stdout 全量 NDJSON，日志经 logging handler 转协议，
+  异常输出 `error` 事件并附 traceback 尾部；退出前调用 `pipeline.release()`。
+- `desktop/`：CPUI 0.1.4 桌面壳，含三 Tab、页面级终端日志（600 行、贴底）、
+  任务状态条、取消、文件对话框、拖放、wav 试听（afplay）、另存为、
+  Finder 定位、模型/设备/语种/抽卡与 SRT 全部设置项。
+- 运行环境：自动定位仓库（`AUDIOTOOLS_ROOT` → config.json → cwd/父目录 →
+  编译期仓库路径 → 常见目录）、`.venv/bin/python` 或 `uv run` 二选一；
+  找不到时进入选择目录页，选择结果写入
+  `~/Library/Application Support/AudioTools/config.json`。
+- 生命周期：任务目录在 `.../AudioTools/jobs/<id>/`；启动清理残留，
+  退出删除本次目录；取消向进程组发 SIGTERM，3 秒后 SIGKILL。
+- 打包：`desktop/Cargo.toml` 已含 `cargo-packager` 配置与图标；
+  已在本机产出 `AudioTools.app`（ad-hoc 签名，约 4 MB）。
+
+与方案不同或尚未做的部分：
+
+- 音频输入先只接受 `.wav`，Gradio 的上传转码尚未移植；`afconvert`
+  规范化留到 M2。
+- 打包只做模式 A（复用本机仓库）；模式 B 的自举、包内 Python 运行时与
+  预编译引擎尚未实现。
+- 试听用 `afplay`，无波形、进度、暂停。
+- 未签名/未公证；外发前需要 Developer ID 与嵌套组件签名。
+- 真实推理链路（引擎构建 + 模型下载 + 三页各跑一次）尚未在本机验证：
+  当前 `vendor/audiocpp/build` 为空、HF 缓存无 audio-cpp 权重；已完成的
+  验证是 worker `defaults` 全链路、错误路径、`compileall`、Rust debug/release
+  构建、三页布局启动与 `.app` 启动。首次真实生成会触发较长时间构建/下载。
+
+后续优先级：M2 音频规范化与真实素材端到端 → M3 在 Finder 启动下复验 →
+M4 模式 B 自举与卸载入口。

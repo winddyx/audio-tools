@@ -42,6 +42,8 @@ web.py (Web) ┘          │                     → 按 TTS_MODEL 分发模型
 ```
 ├── vc.py                  # CLI 入口（语音克隆 / --transcribe）
 ├── web.py                 # Gradio 入口（三 Tab：语音克隆 / 粤语翻译 / SRT 字幕）
+├── desktop_backend.py     # 桌面版一次性 worker（NDJSON 协议，复用 src/）
+├── desktop/               # Rust + CPUI 桌面壳（AudioTools.app）
 ├── tools/
 │   └── srt_eval.py        # SRT 断句评测（孤行/行宽/语速/断点 F1，离线只读）
 └── src/
@@ -123,6 +125,13 @@ uv run python web.py service logs -f       # 守护日志（工程内 logs/，ta
   （其他平台报错退出），Python 侧不常驻任何东西。
 - 终端日志在标题下方、Tab 栏上方（页面级共享终端）：三个 Tab 的事件处理器
   都把日志写进同一个会话缓冲（gradio 会话隔离，刷新即清空）。
+
+## 桌面版（AudioTools.app，CPUI）
+
+- 原生 macOS 桌面壳（Rust + CPUI，无 WebView），布局对齐 Web 三 Tab；后端每个任务拉起一个
+  `desktop_backend.py` 进程，经 stdin/stdout 的 NDJSON 收发参数、日志与结果，复用 `src/` 的同一套编排。
+- 不监听端口、不常驻、不装 LaunchAgent；取消任务杀掉进程组，退出清理本次任务目录。
+- 运行、打包与已知限制见 `desktop/README.md`。
 
 ## 设置（src/config.py 顶部变量，同名环境变量可覆盖）
 

@@ -1,0 +1,44 @@
+[package]
+name = "audiotools-desktop"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.89"
+description = "AudioTools 桌面壳（CPUI）"
+license = "Apache-2.0"
+
+[[bin]]
+name = "AudioTools"
+path = "src/main.rs"
+
+[dependencies]
+cpui = "=0.1.4"
+libc = "0.2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+strip = true
+
+[package.metadata.packager]
+product-name = "AudioTools"
+identifier = "com.audiotools.app"
+description = "本地语音克隆、粤语翻译与 SRT 字幕生成"
+long-description = """
+AudioTools 是一个本地运行的语音克隆工具：参考音频 + 文本即可用克隆音色朗读，
+另有普通话到粤语翻译与音频转 SRT 字幕。推理在本机子进程中完成，不上传云端。
+"""
+authors = ["audio-tools"]
+category = "Utility"
+before-packaging-command = "cargo build --release"
+icons = [
+  "icons/128x128.png",
+  "icons/256x256.png",
+  "icons/512x512.png",
+  "icons/icon.icns",
+  "icons/icon.ico",
+]
+
+[package.metadata.packager.macos]
+minimum-system-version = "13.0"
