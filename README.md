@@ -11,13 +11,14 @@
 | `IndexTTS2.5.app` | 中文/英文零样本语音克隆 | IndexTTS-2.5 |
 | `HyMT.app` | 普通话到粤语文案翻译 | Hy-MT2-1.8B |
 
-四个应用的 `.app` 生成在 `apps/` 下。界面没有 Tab，推理配置固定在窗口底部并
-始终展开；每个应用只加载自己的模型与配置，启动时按内容高度自动调整窗口。
+四个应用的 `.app` 生成在 `apps/` 下，并随仓库提交，Apple Silicon Mac 可以直接
+打开。界面没有 Tab，推理配置固定在窗口底部并始终展开；每个应用只加载自己的
+模型与配置，启动时按内容高度自动调整窗口。
 
 ## 目录
 
 ```
-├── apps/                     # 构建产物（gitignore）
+├── apps/                     # 构建产物（随仓库提交）
 │   ├── OmniVoice.app
 │   ├── Qwen3TTS.app
 │   ├── IndexTTS2.5.app
@@ -86,9 +87,12 @@
 
 ```bash
 uv sync                      # 安装 Python 依赖
-src/package_apps.sh          # 构建四个 .app 到 apps/
+src/package_apps.sh          # 重建四个 .app 到 apps/
 open apps/OmniVoice.app      # 或 apps/Qwen3TTS.app / apps/IndexTTS2.5.app / apps/HyMT.app
 ```
+
+`apps/` 中提交的是 arm64、ad-hoc 签名的构建产物，Intel Mac 需要重新构建。`.app`
+仍按本机仓库模式运行，需要仓库内的 `.venv`、`vendor/` 与模型缓存。
 
 开发时也可以直接运行：
 
@@ -113,9 +117,8 @@ GGUF 权重，耗时较长。`vendor/` 与 `models/` 已在 gitignore 中。
 - 只保留四个应用对应的三个 TTS 模型与一个翻译模型；SRT 字幕、Web 页面、CLI
   入口以及 FireRedTTS-3 / CosyVoice-3 / MOSS / Fish Audio / AuK 已移除。
 - 输入音频只接受 WAV；不支持麦克风录音、波形编辑与断点续跑。
-- `.app` 通过编译期仓库路径和运行时探测（`AUDIOTOOLS_ROOT`、上次选择、当前
-  目录、`~/workspace/audio-tools`）定位工程；当前只支持本机仓库模式，尚未内置
-  自包含的 Python 运行时。
+- `.app` 通过可执行文件相对位置、`AUDIOTOOLS_ROOT`、上次选择、当前目录及常见
+  位置定位工程；当前只支持本机仓库模式，尚未内置自包含的 Python 运行时。
 
 ## 开源协议
 

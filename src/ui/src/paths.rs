@@ -84,7 +84,7 @@ fn normalize(path: &Path) -> PathBuf {
     fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf())
 }
 
-/// 依次尝试：环境变量、上次选择、当前目录及父目录、编译期仓库路径、常见位置。
+/// 依次尝试：环境变量、上次选择、当前目录及父目录、可执行文件所在目录及父目录、常见位置。
 pub fn detect_root(support: &Path) -> Option<PathBuf> {
     let mut candidates: Vec<PathBuf> = Vec::new();
 
@@ -103,10 +103,14 @@ pub fn detect_root(support: &Path) -> Option<PathBuf> {
             }
         }
     }
-    // 开发构建：src/ui 的上两级就是仓库根。
-    let manifest = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-    if let Some(root) = manifest.parent().and_then(|path| path.parent()) {
-        candidates.push(root.to_path_buf());
+    // 不写入编译期绝对路径：从可执行文件位置向上找，兼容 apps/<App>.app 与 src/ui/target。
+    if let Ok(exe) = env::current_exe() {
+        let mut cursor = exe.parent();
+        for _ in 0..6 {
+            let Some(dir) = cursor else { break };
+            candidates.push(dir.to_path_buf());
+            cursor = dir.parent();
+        }
     }
     candidates.push(home_dir().join("workspace/audio-tools"));
     candidates.push(home_dir().join("audio-tools"));

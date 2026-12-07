@@ -36,6 +36,5 @@ for test/
 # Rust 前端构建产物
 src/ui/target/
 
-# 四个业务 .app（src/package_apps.sh 生成在 apps/ 下）
-/apps/*.app/
+# 应用打包的压缩副本（.app 本身纳入 git）
 /apps/*.app.zip

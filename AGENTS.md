@@ -9,7 +9,7 @@ llama.cpp（`llama-completion`）负责 Hy-MT2 粤语翻译。Python 只做编�
 - Python >=3.10，仅 uv 管理（`uv sync` / `uv run`，禁 pip/venv/poetry）
 - 唯一 Python 入口：`src/backend.py`（stdin 一行 JSON，stdout NDJSON，任务结束退出）
 - 四个应用：`OmniVoice.app` / `Qwen3TTS.app` / `IndexTTS2.5.app` / `HyMT.app`，
-  构建产物在 `apps/`，Rust 源在 `src/ui/`
+  构建产物在 `apps/` 并随仓库提交（arm64），Rust 源在 `src/ui/`
 - 已移除：`web.py`、`vc.py`、SRT 字幕、Gradio、FireRedTTS-3、CosyVoice-3、
   MOSS、Fish Audio、AuK、Qwen3-ASR
 - 仓库是个人 fork，push 走 `origin main`；绝不向上游（audio.cpp 等）提交 PR/issue
@@ -89,5 +89,5 @@ printf '%s\n' '{"protocol":1,"op":"transcribe","params":{
   `assets/framework/models/silero_vad/silero_vad_16k.safetensors`。
 - macOS 全新机器构建 audio.cpp 需要 brew libomp；`src/audiocpp.py` 已注入
   include/flag，勿回退。
-- `.app` 通过编译期 `CARGO_MANIFEST_DIR` 与运行时探测定位本机仓库，尚未模式 B
-  （自包含 Python/权重）分发。
+- `.app` 通过可执行文件相对位置与运行时探测定位本机仓库，不嵌入编译期绝对路径；
+  尚未模式 B（自包含 Python/权重）分发。
