@@ -36,7 +36,8 @@ cargo run --release --bin omnivoice
 ```
 
 打包脚本把可执行文件、`icons/icon.icns` 与 `Info.plist` 放进
-`apps/<App>.app/Contents/`，然后做 ad-hoc 签名。`.app` 是构建产物，已被 gitignore。
+`apps/<App>.app/Contents/`，然后做 ad-hoc 签名。`.app` 是构建产物，随仓库提交；
+重新构建后应一并提交。
 
 ## 前后端协议
 
