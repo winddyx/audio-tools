@@ -75,18 +75,20 @@ fn signal_group(pid: u32, signal: i32) {
 
 pub fn spawn(
     kind: JobKind,
+    app_id: &str,
     request: &Value,
     root: &Path,
     python: &Python,
     waker: Waker,
 ) -> Result<RunningJob, String> {
     let (program, prefix) = python.command(root);
-    let script = root.join("desktop_backend.py");
+    let script = root.join("src/backend.py");
 
     let mut command = Command::new(&program);
-    command.args(&prefix).arg(&script);
+    command.args(&prefix).arg(&script).args(["--app", app_id]);
     command
         .current_dir(root)
+        .env("AUDIOTOOLS_APP", app_id)
         .env("PYTHONUNBUFFERED", "1")
         .env("PYTHONIOENCODING", "utf-8")
         .env("PATH", paths::child_path())

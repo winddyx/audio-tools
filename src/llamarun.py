@@ -11,7 +11,7 @@ audio-tools — llama.cpp 单次补全的共用运行器
   别名（src/hf._ensure_gguf_file），不落工程目录；
 - 失败一律抛 RuntimeError（带 stderr 尾部诊断），不在入口裸奔。
 
-调用方（src/hymt2.py 粤语翻译、src/segment_llm.py 断句辅助）各自用配置里的
+调用方（src/hymt2.py 粤语翻译）用配置里的
 参数构造 LlmParams，本文件不散落业务默认值。
 """
 

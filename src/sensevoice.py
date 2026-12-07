@@ -73,8 +73,8 @@ def _transcribe_ref(cfg: Config, logger: logging.Logger) -> str:
     - 输出解析 `text_output=` 字段，默认不含 <|lang|>/<|event|> 标签。
     """
     if not cfg.ref_audio or not os.path.isfile(cfg.ref_audio):
-        # 抛异常而非 sys.exit：web.py 在进程内调用本函数，exit 会杀死
-        # Gradio 服务器；CLI 侧由 vc.py 的 main() 捕获并退出
+        # 抛异常而非 sys.exit：桌面后端在 worker 进程内调用本函数，
+        # 由 backend.main() 统一转成 error 事件。
         raise ValueError(
             "请设置有效的参考音频路径（--transcribe <ref_audio>）")
 

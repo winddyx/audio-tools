@@ -20,14 +20,8 @@ vendor/
 # 运行时产物
 *.profraw
 
-# Web 生成临时目录（项目内 .tmp，退出时清理）
+# 运行期临时目录（项目内 .tmp，退出时清理）
 .tmp/
-
-# SRT 页 ASR 热词记录（web 每次提交字幕任务写入一次，属本地数据）
-hotword.txt
-
-# Web 守护（launchd）日志（web.py service logs 读它）
-logs/
 
 # Reasonix 工具目录
 .reasonix/
@@ -39,5 +33,9 @@ MOSS-Transcribe-Diarize-link-folder/
 # 本地测试素材（不进仓库）
 for test/
 
-# Rust 桌面版构建产物
-desktop/target/
+# Rust 前端构建产物
+src/ui/target/
+
+# 四个业务 .app（src/package_apps.sh 生成在工程根目录）
+/*.app/
+/*.app.zip

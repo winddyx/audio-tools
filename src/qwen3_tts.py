@@ -34,7 +34,9 @@ from .audiocpp import (
 from .config import (
     Config,
     GEN_SEED,
-    MODELS_DIR,
+    MODEL_FILE,
+    MODEL_LOCAL,
+    MODEL_REPO,
     QWEN3TTS_REPETITION_PENALTY,
     QWEN3TTS_TEMPERATURE,
     QWEN3TTS_TOP_K,
@@ -48,11 +50,9 @@ from .hf import _ensure_gguf_file
 FAMILY = "qwen3_tts"
 
 # 权重：项目 models/ 仅支持手工放置；默认放 HF 缓存（引擎须真实 .gguf 路径）
-GGUF_LOCAL = os.path.join(MODELS_DIR, "Qwen3-TTS-12Hz-1.7B-Base-GGUF",
-                          "qwen3-tts-12hz-1.7b-base-q8_0_v2.gguf")
-GGUF_HF_REPO = "audio-cpp/audio.cpp-gguf"
-GGUF_HF_FILE = ("Qwen3-TTS-12Hz-1.7B-Base-GGUF/"
-                "qwen3-tts-12hz-1.7b-base-q8_0_v2.gguf")
+GGUF_LOCAL = MODEL_LOCAL
+GGUF_HF_REPO = MODEL_REPO
+GGUF_HF_FILE = MODEL_FILE
 
 # 生成参数 → audiocpp CLI 参数映射（config 顶部常量；空/0 = 不传 = 引擎默认）
 # Qwen3 TTS 官方基准（主 talker 采样；同引擎默认）：temperature 0.9 /
@@ -132,9 +132,16 @@ def generate(cfg: Config, logger: logging.Logger, **kwargs) -> AudioResult:
             v = _opt_value(k, kwargs)
             if v is not None:
                 cmd += [_OPT_MAP[k][0], v]
-        # 种子：GEN_SEED >= 0 时显式传（同值可复现）；-1 = 随机不传
-        if GEN_SEED >= 0:
-            cmd += ["--seed", str(GEN_SEED)]
+        # 种子：kwargs 优先 → app 配置；-1 = 随机不传
+        seed = kwargs.pop("seed", None)
+        if seed is None:
+            seed = GEN_SEED
+        try:
+            seed = int(seed)
+        except (TypeError, ValueError):
+            seed = -1
+        if seed >= 0:
+            cmd += ["--seed", str(seed)]
         ignored = set(kwargs) - set(_OPT_MAP) - {"text", "language",
                                                  "ref_audio", "ref_text"}
         if ignored:

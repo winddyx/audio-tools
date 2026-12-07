@@ -1,0 +1,69 @@
+{
+  "id": "qwen3tts",
+  "title": "Qwen3TTS",
+  "subtitle": "Qwen3-TTS 零样本语音克隆",
+  "kind": "clone",
+  "description": "参考音频与文本交给 Qwen3-TTS 12Hz 1.7B Base，用参考音色朗读目标文本。",
+  "model": {
+    "family": "qwen3_tts",
+    "label": "Qwen3-TTS 12Hz 1.7B Base",
+    "repo": "audio-cpp/audio.cpp-gguf",
+    "file": "Qwen3-TTS-12Hz-1.7B-Base-GGUF/qwen3-tts-12hz-1.7b-base-q8_0_v2.gguf",
+    "local": "models/Qwen3-TTS-12Hz-1.7B-Base-GGUF/qwen3-tts-12hz-1.7b-base-q8_0_v2.gguf"
+  },
+  "languages": ["Auto", "zh", "en", "ja", "ko", "yue"],
+  "devices": ["auto", "cuda", "mps", "cpu", "xpu"],
+  "draw_count": 2,
+  "parameters": [
+    {
+      "key": "temperature",
+      "label": "温度",
+      "kind": "float",
+      "min": 0.0,
+      "max": 2.0,
+      "step": 0.05,
+      "decimals": 2,
+      "default": 0.9
+    },
+    {
+      "key": "top_p",
+      "label": "Top-P",
+      "kind": "float",
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.05,
+      "decimals": 2,
+      "default": 1.0
+    },
+    {
+      "key": "top_k",
+      "label": "Top-K",
+      "kind": "int",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "default": 50,
+      "hint": "0 表示交给引擎默认"
+    },
+    {
+      "key": "repetition_penalty",
+      "label": "重复惩罚",
+      "kind": "float",
+      "min": 0.0,
+      "max": 2.0,
+      "step": 0.01,
+      "decimals": 2,
+      "default": 1.05
+    },
+    {
+      "key": "seed",
+      "label": "随机种子",
+      "kind": "int",
+      "min": -1,
+      "max": 2147483647,
+      "step": 1,
+      "default": -1,
+      "hint": "-1 表示每次随机"
+    }
+  ]
+}

@@ -1,17 +1,12 @@
 """
-统一编排层：vc.py / web.py 共用的完整合成流程。
+统一编排层：桌面后端共用的完整合成流程。
 
 synthesize(): ASR 转写（clone 且缺 ref_text 时）→ TTS 模型 generate
-              （按 config.TTS_MODEL 分发 omnivoice / indextts2 / fireredtts3 /
-              cosyvoice3 / moss_tts_local / qwen3_tts / fish_audio / auk）→
+              （按当前 app 的模型族分发 omnivoice / indextts2 / qwen3_tts）→
               输出命名 → 写 WAV → SynthesisResult（含 out_path / ASR 文本）。
-draw():       连续合成 N 次（抽卡），返回结果列表。
 
 输出命名规则（唯一事实来源）：
     <out_dir>/<out_name>.<unix秒时间戳>.wav；同秒冲突时秒数递增。
-CLI 传文本文件名，Web 传启动时间戳（与旧行为兼容）。
-
-vc.py / web.py 不再直接调用模型 generate / ASR，统一走本模块。
 """
 
 from __future__ import annotations
@@ -56,7 +51,7 @@ def _unique_out_path(out_dir: str, out_name: str) -> str:
 
 
 def _tts_generate(cfg: Config, logger: logging.Logger, **kwargs) -> AudioResult:
-    """按 cfg.tts_model（默认 TTS_MODEL）分发到模型核心 generate。"""
+    """按当前应用的模型族分发到对应模型核心。"""
     name = (cfg.tts_model or TTS_MODEL or "omnivoice").strip().lower()
     if name in ("omnivoice", "omni"):
         from .omnivoice import generate as _omni
@@ -64,28 +59,12 @@ def _tts_generate(cfg: Config, logger: logging.Logger, **kwargs) -> AudioResult:
     if name in ("indextts2", "indextts", "index_tts2", "indextts2.5", "index_tts2.5"):
         from .indextts2 import generate as _it2
         return _it2(cfg, logger, **kwargs)
-    if name in ("fireredtts3", "firered", "fireredtts3-base"):
-        from .fireredtts3 import generate as _fr3
-        return _fr3(cfg, logger, **kwargs)
-    if name in ("cosyvoice3", "cosy", "cosyvoice"):
-        from .cosyvoice3 import generate as _cv3
-        return _cv3(cfg, logger, **kwargs)
-    if name in ("moss_tts_local", "moss", "mosstts", "moss_tts"):
-        from .moss_tts_local import generate as _moss
-        return _moss(cfg, logger, **kwargs)
     if name in ("qwen3_tts", "qwen3", "qwen3tts", "qwen3-tts"):
         from .qwen3_tts import generate as _q3t
         return _q3t(cfg, logger, **kwargs)
-    if name in ("fish_audio", "fish", "fishs2", "fish-audio", "fish-audio-s2"):
-        from .fish_audio import generate as _fish
-        return _fish(cfg, logger, **kwargs)
-    if name.startswith("auk") or name.startswith("auk-"):
-        from .auk import generate as _auk
-        return _auk(cfg, logger, **kwargs)
     raise ValueError(
-        f"未知 TTS_MODEL: {name}（支持 omnivoice / indextts2 / fireredtts3 / "
-        "cosyvoice3 / moss_tts_local / qwen3_tts / fish_audio / auk / "
-        "auk_flash，见 src/config.py 顶部 TTS_MODEL）")
+        f"未知 TTS 模型: {name}（本项目只保留 omnivoice / indextts2 / "
+        "qwen3_tts，见 config/apps）")
 
 
 def synthesize(
@@ -109,8 +88,7 @@ def synthesize(
     asr_out = ""
     if ref_audio and not ref_text:
         # 参考音频转写缓存：同一音频（路径+大小+mtime+asr_model 均一致）只转写
-        # 一次。web 抽卡每轮都走 synthesize 且不传 ref_text，若无缓存每轮都会
-        # 重跑一遍 SenseVoice 子进程（vc 已前置转写并传入，天然命中）
+        # 一次。抽卡时前端已带 ref_text，这里主要兜底直接调用 pipeline 的场景。
         asr_cfg = replace(cfg, ref_audio=ref_audio)
         key = (os.path.abspath(ref_audio),
                os.path.getsize(ref_audio),
@@ -151,21 +129,15 @@ def synthesize(
     )
 
 
-def draw(cfg: Config, logger: logging.Logger, count: int, **kwargs) -> list[SynthesisResult]:
-    """连续合成 count 次（抽卡），返回结果列表。"""
-    return [synthesize(cfg, logger, **kwargs) for _ in range(count)]
-
-
 def release() -> None:
-    """释放引擎/模型相关进程内状态（web 每次生成结束后调用）。
+    """释放引擎/模型相关进程内状态（worker 任务结束后调用）。
 
     引擎（audiocpp_cli）与模型权重在子进程内按次加载、进程退出即卸载，
-    Python 侧无常驻模型对象；此处清掉引擎二进制路径缓存，使长时间运行
-    的 web 不跨请求残留任何引擎状态（下一次点击重新探测即可）。
+    Python 侧无常驻模型对象；此处清掉引擎二进制路径缓存，使一次性 worker
+    结束时不残留引擎状态。
 
     不清理 _ASR_TEXT_CACHE：它只是参考音频的转写文本字符串（供同音频
-    多轮抽卡/重复点击跳过重复 ASR），不是引擎/模型，且键含文件 mtime，
-    不会无限增长。CLI（vc.py）为一次性进程，无需调用。
+    多轮抽卡跳过重复 ASR），不是引擎/模型，且键含文件 mtime。
     """
     from .audiocpp import release_engine
     release_engine()

@@ -92,23 +92,16 @@ def _clone_and_build(logger: logging.Logger) -> None:
     os.makedirs(VENDOR_DIR, exist_ok=True)
     env = dict(os.environ)
     if not os.path.isdir(src_dir):
-        # 按 config.AUDIOCPP_REF 分支克隆（cosyvoice3 目前仅 dev 分支实现）
+        # 按 config.AUDIOCPP_REF 分支克隆
         logger.info("  git clone %s（分支 %s）…", AUDIOCPP_REPO, AUDIOCPP_REF)
         _run_quiet(["git", "clone", "--depth", "1", "--branch", AUDIOCPP_REF,
                     AUDIOCPP_REPO, src_dir],
                    "git clone audio.cpp", logger, env=env)
 
-    # 只构建本项目的模型族，避免全套 60+ 族（耗时/体积）
-    # fireredtts3（FireRedTTS-3 Base）/ cosyvoice3（CosyVoice-3）/
-    # moss（MOSS-TTS-Local v1.5 所在目标，覆盖 moss_tts_local 与
-    # moss_tts_nano 两族，见 audiocpp CMakeLists audiocpp_add_model(moss)）/
-    # qwen3_tts（Qwen3-TTS 12Hz 1.7B Base）/ fish_audio（Fish Audio S2-Pro）
-    # 为零样本语音克隆；auk（腾讯混元 AuK / AuK-Flash，社区模型目录）同为
-    # 零样本克隆；qwen3_asr + qwen3_forced_aligner 供 SRT 字幕的词级时间轴
-    # （src/subtitle.py 的 qwen3_asr 路径，--words-out 需要对齐器）；
-    # 均已在本项目所用引擎分支（config.AUDIOCPP_REF，默认 main）实现。
-    models = ("omnivoice,index_tts2,sense_asr,fireredtts3,cosyvoice3,"
-              "moss,qwen3_tts,fish_audio,qwen3_asr,qwen3_forced_aligner,auk")
+    # 只构建本项目保留的四个应用所需模型族：三个语音克隆模型 + SenseVoice
+    # 参考音频转写；不构建已清理的 FireRedTTS-3 / CosyVoice-3 / MOSS /
+    # Fish Audio / AuK / Qwen3-ASR 等族。
+    models = "omnivoice,index_tts2,sense_asr,qwen3_tts"
     args = [
         "-S", src_dir, "-B", os.path.join(src_dir, "build", "audiocpp"),
         "-DCMAKE_BUILD_TYPE=Release",
@@ -169,7 +162,7 @@ def _ensure_binary(logger: logging.Logger) -> str:
 
 
 def _chunk_flags(text: str) -> list[str]:
-    """长文本分块 flag（config.TEXT_CHUNK_SIZE/MODE，vc/web 共用）。
+    """长文本分块 flag（config.TEXT_CHUNK_SIZE/MODE，各模型核心共用）。
 
     文本长度 ≤ TEXT_CHUNK_SIZE 或设为 0 时返回空（不分块，引擎整段处理）。
     分块模式自动选择：输入按换行分段且每段都不超上限时用 endline（以换行
@@ -189,9 +182,8 @@ def release_engine() -> None:
     """释放引擎进程内状态（二进制路径缓存）。
 
     引擎本体（audiocpp_cli）与模型权重每次生成都是独立子进程、退出即
-    卸载，Python 侧本无常驻对象；这里清掉路径缓存，保证长时间运行的
-    web 两次请求之间进程内不残留任何引擎状态，下次生成会重新探测
-    二进制（已构建产物仍在，重新定位只是毫秒级 glob）。
+    卸载，Python 侧本无常驻对象；这里清掉路径缓存，保证一次性 worker
+    结束时不残留引擎状态（已构建产物仍在，重新定位只是毫秒级 glob）。
     """
     global _BINARY_CACHE
     _BINARY_CACHE = None

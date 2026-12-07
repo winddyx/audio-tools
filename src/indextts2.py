@@ -31,7 +31,9 @@ from .config import (
     INDEXTTS_TEMPERATURE,
     INDEXTTS_TOP_K,
     INDEXTTS_TOP_P,
-    MODELS_DIR,
+    MODEL_FILE,
+    MODEL_LOCAL,
+    MODEL_REPO,
     TMP_DIR,
 )
 from .hf import _ensure_gguf_file
@@ -40,9 +42,9 @@ from .hf import _ensure_gguf_file
 FAMILY = "index_tts2"
 
 # 权重：项目 models/ 仅支持手工放置；默认放 HF 缓存（引擎须真实 .gguf 路径）
-GGUF_LOCAL = os.path.join(MODELS_DIR, "IndexTTS2.5-GGUF", "index-tts2_5-q8_0.gguf")
-GGUF_HF_REPO = "audio-cpp/audio.cpp-gguf"
-GGUF_HF_FILE = "IndexTTS2.5-GGUF/index-tts2_5-q8_0.gguf"
+GGUF_LOCAL = MODEL_LOCAL
+GGUF_HF_REPO = MODEL_REPO
+GGUF_HF_FILE = MODEL_FILE
 
 # 仅支持 zh / en（IndexTTS2.5 默认语言集）
 _SUPPORTED_LANGS = {"", "zh", "en"}
@@ -57,10 +59,16 @@ _OPT_MAP = {
 }
 
 
-def _gen_flags() -> list[str]:
-    """把非空的生成参数常量拼成 CLI flag 列表（0/空/-1 = 引擎默认，不发）。"""
+def _gen_flags(kwargs: dict) -> list[str]:
+    """把生成参数拼成 CLI flag 列表（kwargs 优先，缺省用 app 配置）。
+
+    0/空/-1 = 引擎默认，不发对应 flag。
+    """
     flags: list[str] = []
-    for k, (flag, v) in _OPT_MAP.items():
+    for k, (flag, default) in _OPT_MAP.items():
+        v = kwargs.pop(k, None)
+        if v is None:
+            v = default
         if v is None or v == "":
             continue
         if isinstance(v, (int, float)) and not isinstance(v, bool):
@@ -88,8 +96,9 @@ def generate(cfg: Config, logger: logging.Logger, **kwargs) -> AudioResult:
     """IndexTTS-2.5 语音克隆：ref_audio（+ref_text 可选）→ 音频。
 
     kwargs 支持：text / language（zh|en）/ ref_audio / ref_text（可选）。
-    生成参数 top_k / top_p / temperature / seed 走 config.py 顶部常量
-    （空值 = 引擎默认）。输出采样率 22.05 kHz（以产出 wav 实际为准）。
+    生成参数 top_k / top_p / temperature / seed 由调用方 kwargs 覆盖，
+    缺省用 config/apps/indextts2.json（空值 = 引擎默认）。输出采样率
+    22.05 kHz（以产出 wav 实际为准）。
     """
     text = kwargs.pop("text", "")
     language = kwargs.pop("language", None)
@@ -116,8 +125,8 @@ def generate(cfg: Config, logger: logging.Logger, **kwargs) -> AudioResult:
         cmd += _chunk_flags(text)
         if language:
             cmd += ["--language", str(language)]
-        # 生成参数：config 顶部常量（0/空/-1 = 引擎默认，不发 flag）
-        cmd += _gen_flags()
+        # 生成参数：kwargs 优先，其次 app 配置（0/空/-1 = 引擎默认，不发 flag）
+        cmd += _gen_flags(kwargs)
         if kwargs:
             logger.info("IndexTTS-2.5 不支持以下生成参数，已忽略: %s",
                         ", ".join(sorted(str(k) for k in kwargs)))

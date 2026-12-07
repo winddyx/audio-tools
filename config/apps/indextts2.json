@@ -1,0 +1,59 @@
+{
+  "id": "indextts2",
+  "title": "IndexTTS2.5",
+  "subtitle": "IndexTTS-2.5 零样本语音克隆",
+  "kind": "clone",
+  "description": "参考音频交给 IndexTTS-2.5，用参考音色朗读目标文本，支持中文与英文。",
+  "model": {
+    "family": "indextts2",
+    "label": "IndexTTS-2.5",
+    "repo": "audio-cpp/audio.cpp-gguf",
+    "file": "IndexTTS2.5-GGUF/index-tts2_5-q8_0.gguf",
+    "local": "models/IndexTTS2.5-GGUF/index-tts2_5-q8_0.gguf"
+  },
+  "languages": ["Auto", "zh", "en"],
+  "devices": ["auto", "cuda", "mps", "cpu", "xpu"],
+  "draw_count": 2,
+  "parameters": [
+    {
+      "key": "top_k",
+      "label": "Top-K",
+      "kind": "int",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "default": 30,
+      "hint": "0 表示交给引擎默认"
+    },
+    {
+      "key": "top_p",
+      "label": "Top-P",
+      "kind": "float",
+      "min": 0.0,
+      "max": 1.0,
+      "step": 0.05,
+      "decimals": 2,
+      "default": 0.8
+    },
+    {
+      "key": "temperature",
+      "label": "温度",
+      "kind": "float",
+      "min": 0.0,
+      "max": 2.0,
+      "step": 0.05,
+      "decimals": 2,
+      "default": 0.8
+    },
+    {
+      "key": "seed",
+      "label": "随机种子",
+      "kind": "int",
+      "min": -1,
+      "max": 2147483647,
+      "step": 1,
+      "default": -1,
+      "hint": "-1 表示每次随机"
+    }
+  ]
+}

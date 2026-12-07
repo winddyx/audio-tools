@@ -1,0 +1,38 @@
+[package]
+name = "audiotools-ui"
+version = "0.3.0"
+edition = "2021"
+rust-version = "1.89"
+description = "AudioTools 四个桌面应用共用的 CPUI 前端"
+license = "Apache-2.0"
+
+[lib]
+name = "audiotools_ui"
+path = "src/lib.rs"
+
+[[bin]]
+name = "omnivoice"
+path = "src/bin/omnivoice.rs"
+
+[[bin]]
+name = "qwen3tts"
+path = "src/bin/qwen3tts.rs"
+
+[[bin]]
+name = "indextts2"
+path = "src/bin/indextts2.rs"
+
+[[bin]]
+name = "hymt"
+path = "src/bin/hymt.rs"
+
+[dependencies]
+cpui = "=0.1.4"
+libc = "0.2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+strip = true

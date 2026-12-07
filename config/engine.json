@@ -1,0 +1,26 @@
+{
+  "chunk": {
+    "size": 160,
+    "mode": ""
+  },
+  "audiocpp": {
+    "repo": "https://github.com/0xShug0/audio.cpp.git",
+    "ref": "main",
+    "bin": "",
+    "src": "",
+    "build_args": "",
+    "debug": false
+  },
+  "asr": {
+    "repo": "FunAudioLLM/SenseVoiceSmall-GGUF-audiocpp",
+    "file": "sensevoice-small-q8-audiocpp-v1.gguf",
+    "local": ""
+  },
+  "llama": {
+    "repo": "https://github.com/ggml-org/llama.cpp.git",
+    "ref": "master",
+    "cli": "",
+    "build_args": "",
+    "debug": false
+  }
+}

@@ -27,7 +27,9 @@ from .audiocpp import (
 from .config import (
     Config,
     GEN_SEED,
-    MODELS_DIR,
+    MODEL_FILE,
+    MODEL_LOCAL,
+    MODEL_REPO,
     OMNI_GUIDANCE_SCALE,
     OMNI_INFERENCE_STEPS,
     TMP_DIR,
@@ -38,9 +40,9 @@ from .hf import _ensure_gguf_file
 FAMILY = "omnivoice"
 
 # 权重：项目 models/ 仅支持手工放置；默认放 HF 缓存（引擎须真实 .gguf 路径）
-GGUF_LOCAL = os.path.join(MODELS_DIR, "OmniVoice-GGUF", "omnivoice-q8_0.gguf")
-GGUF_HF_REPO = "audio-cpp/audio.cpp-gguf"
-GGUF_HF_FILE = "OmniVoice-GGUF/omnivoice-q8_0.gguf"
+GGUF_LOCAL = MODEL_LOCAL
+GGUF_HF_REPO = MODEL_REPO
+GGUF_HF_FILE = MODEL_FILE
 
 # 生成参数 → audiocpp CLI 参数映射（每调用 kwargs 优先，其次 config 顶部常量；
 # 其余未知参数忽略并提示）
@@ -96,7 +98,7 @@ def generate(cfg: Config, logger: logging.Logger, **kwargs) -> AudioResult:
     if not ref_audio or not ref_text:
         raise ValueError(
             "OmniVoice 语音克隆需要 ref_audio 与 ref_text"
-            "（参考音频转写文本；CLI/web 会自动用 SenseVoice 转写）")
+            "（参考音频转写文本；桌面应用会自动用 SenseVoice 转写）")
     ref_audio = os.path.abspath(ref_audio)
 
     binary = _ensure_binary(logger)

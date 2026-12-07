@@ -8,16 +8,17 @@ llama-completion（llama.cpp 单次补全 CLI）子进程做推理，Python 只�
 - 引擎：新版 llama.cpp（ggml >= 0.10）把单次补全拆到 llama-completion。
   LLAMA_CLI 留空时自动 clone + cmake 编译 vendor/llama.cpp（与 audiocpp
   同模式，不依赖本机 brew 安装）；引擎定位/构建、模型定位与子进程调用
-  统一在 src/llamarun.py（与 src/segment_llm.py 共用）；
+  统一在 src/llamarun.py；
 - 模型经 HuggingFace 下载，只留在 HF 默认缓存并生成 .gguf 硬链接别名
   （src/hf._ensure_gguf_file），不落工程目录；HYMT2_LOCAL 可手工放置；
 - 提示词模板：默认读取 HYMT2_PROMPT_FILE 指向的纯文本（含 {text} 占位，
-  运行时被源文案替换；不含时直接拼末尾）；web 页提示词框可编辑；
+  运行时被源文案替换；不含时直接拼末尾）；界面提示词框可编辑；
 - 长文案按段落分块（HYMT2_CHUNK_CHARS）逐段翻译后拼接，避免长文漏翻；
 - 推理失败抛 RuntimeError（带 stderr 尾部诊断），不在入口裸奔。
 
-web.py「粤语翻译」页调用 translate()。采样/设备等可调参数统一在
-src/config.py 顶部常量（同名 env 可覆盖），本文件不再散落默认值。
+HyMT.app 通过 src/backend.py 调用 translate()。采样/设备等可调参数来自
+config/apps/hymt.json（桌面后端导入前以同名 env 覆盖本次值），本文件不散落
+默认值。
 """
 
 from __future__ import annotations
@@ -163,7 +164,7 @@ def translate(text: str, prompt: str | None = None,
     """普通话/中文文案 → 粤语文案。
 
     text：源文案；prompt：提示词模板（默认读取 HYMT2_PROMPT_FILE 指向的
-    纯文本，web 页右侧可编辑框的值直接传入）。长文案自动分块逐段翻译，
+    纯文本，界面提示词框的值直接传入）。长文案自动分块逐段翻译，
     段间以空行连接。
     """
     if logger is None:

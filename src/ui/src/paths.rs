@@ -47,8 +47,10 @@ pub fn home_dir() -> PathBuf {
         .unwrap_or_else(|| PathBuf::from("."))
 }
 
-pub fn support_dir() -> PathBuf {
-    home_dir().join("Library/Application Support/AudioTools")
+pub fn support_dir(app_id: &str) -> PathBuf {
+    home_dir()
+        .join("Library/Application Support/AudioTools")
+        .join(app_id)
 }
 
 #[derive(Serialize, Deserialize, Default, Clone, Debug)]
@@ -75,7 +77,7 @@ pub fn write_config(support: &Path, cfg: &AppConfig) {
 }
 
 pub fn is_project_root(path: &Path) -> bool {
-    path.join("desktop_backend.py").is_file() && path.join("src/config.py").is_file()
+    path.join("src/backend.py").is_file() && path.join("config/apps/omnivoice.json").is_file()
 }
 
 fn normalize(path: &Path) -> PathBuf {
@@ -101,10 +103,10 @@ pub fn detect_root(support: &Path) -> Option<PathBuf> {
             }
         }
     }
-    // 开发构建：desktop/ 的上一级就是仓库根。
+    // 开发构建：src/ui 的上两级就是仓库根。
     let manifest = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-    if let Some(parent) = manifest.parent() {
-        candidates.push(parent.to_path_buf());
+    if let Some(root) = manifest.parent().and_then(|path| path.parent()) {
+        candidates.push(root.to_path_buf());
     }
     candidates.push(home_dir().join("workspace/audio-tools"));
     candidates.push(home_dir().join("audio-tools"));
